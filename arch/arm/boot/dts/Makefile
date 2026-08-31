@@ -493,7 +493,8 @@ dtb-$(CONFIG_SOC_IMX6UL) += \
 	armadillo-610-extboard-eva-lcd.dtb \
 	armadillo-610-at-dtweb.dtb \
 	armadillo-iotg-a6.dtb \
-	armadillo-iotg-a6-at-dtweb.dtb
+	armadillo-iotg-a6-at-dtweb.dtb \
+	armadillo-iotg-a6-extboard.dtb
 dtb-$(CONFIG_SOC_IMX7D) += \
 	imx7d-cl-som-imx7.dtb \
 	imx7d-colibri-eval-v3.dtb \
@@ -1079,6 +1080,12 @@ dtb-$(CONFIG_ARCH_ZX) += zx296702-ad1.dtb
 dtb-$(CONFIG_ARCH_ASPEED) += aspeed-bmc-opp-palmetto.dtb \
 	aspeed-bmc-opp-romulus.dtb \
 	aspeed-ast2500-evb.dtb
+endif
+
+ifeq ($(CONFIG_OF_OVERLAY),y)
+DTC_FLAGS_armadillo-iotg-a6 := -@
+DTC_FLAGS_armadillo-iotg-a6-at-dtweb := -@
+DTC_FLAGS_armadillo-iotg-a6-extboard := -@
 endif
 
 dtstree		:= $(srctree)/$(src)

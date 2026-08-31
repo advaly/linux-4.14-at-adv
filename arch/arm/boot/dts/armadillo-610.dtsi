@@ -30,6 +30,14 @@
 			linux,default-trigger = "none";
 		};
 	};
+
+	se_en: se-enable {
+		compatible = "gpio-reset";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_se_reset_n>;
+		reset-gpios = <&gpio2 15 GPIO_ACTIVE_LOW>;
+		reset-assert-in-suspend;
+	};
 };
 
 &usdhc1 {
@@ -133,7 +141,7 @@
 &i2c1 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_i2c1>;
-	clock-frequency = <100000>;
+	clock-frequency = <384000>;
 	status = "okay";
 
 	pmic: pfuze3000@08 {
@@ -150,6 +158,8 @@
 			};
 		};
 	};
+
+	/* for SE050 secure element */
 };
 
 &i2c3 {
@@ -158,7 +168,7 @@
 	clock-frequency = <100000>;
 	status = "okay";
 
-	/* for secure element */
+	/* for A71CH secure element (for old revision compatibility) */
 };
 
 &fec1 {
@@ -204,16 +214,6 @@
 		gpio-hog;
 		gpios = <13 GPIO_ACTIVE_HIGH>;
 		line-name = "SWITCH_LCD_DATA18";
-		output-high;
-	};
-
-	se_rst_n {
-		pinctrl-names = "default";
-		pinctrl-0 = <&pinctrl_se_reset_n>;
-
-		gpio-hog;
-		gpios = <15 GPIO_ACTIVE_HIGH>;
-		line-name = "SE_RST_N";
 		output-high;
 	};
 };
