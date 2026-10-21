@@ -945,7 +945,13 @@ static int usb_serial_probe(struct usb_interface *interface,
 	serial->num_interrupt_out = epds->num_interrupt_out;
 
 	/* found all that we need */
-	dev_info(ddev, "%s converter detected\n", type->description);
+        /*
+         * Advaly:
+         * USB re-enumeration generates frequent console messages. The resulting
+         * local_irq_save() latency may cause the RS-232C (ttymxc2) RX FIFO to
+         * overflow. Downgrade this message to dev_dbg().
+         */
+	dev_dbg(ddev, "%s converter detected\n", type->description);
 
 	/* create our ports, we need as many as the max endpoints */
 	/* we don't use num_ports here because some devices have more
@@ -1101,7 +1107,13 @@ static void usb_serial_disconnect(struct usb_interface *interface)
 
 	/* let the last holder of this object cause it to be cleaned up */
 	usb_serial_put(serial);
-	dev_info(dev, "device disconnected\n");
+        /*
+         * Advaly:
+         * USB re-enumeration generates frequent console messages. The resulting
+         * local_irq_save() latency may cause the RS-232C (ttymxc2) RX FIFO to
+         * overflow. Downgrade this message to dev_dbg().
+         */
+	dev_dbg(dev, "device disconnected\n");
 }
 
 int usb_serial_suspend(struct usb_interface *intf, pm_message_t message)

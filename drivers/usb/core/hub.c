@@ -2146,7 +2146,13 @@ void usb_disconnect(struct usb_device **pdev)
 	 * this quiesces everything except pending urbs.
 	 */
 	usb_set_device_state(udev, USB_STATE_NOTATTACHED);
-	dev_info(&udev->dev, "USB disconnect, device number %d\n",
+	/*
+	 * Advaly:
+	 * USB re-enumeration generates frequent console messages. The resulting
+	 * local_irq_save() latency may cause the RS-232C (ttymxc2) RX FIFO to
+	 * overflow. Downgrade this message to dev_dbg().
+	 */
+	dev_dbg(&udev->dev, "USB disconnect, device number %d\n",
 			udev->devnum);
 
 	/*
@@ -4491,7 +4497,14 @@ hub_port_init(struct usb_hub *hub, struct usb_device *udev, int port1,
 		driver_name = udev->bus->sysdev->driver->name;
 
 	if (udev->speed < USB_SPEED_SUPER)
-		dev_info(&udev->dev,
+		/*
+		 * Advaly:
+		 * USB re-enumeration generates frequent console messages.
+		 * The resulting local_irq_save() latency may cause the RS-232C
+		 * (ttymxc2) RX FIFO to overflow.
+		 * Downgrade this message to dev_dbg().
+		 */
+		dev_dbg(&udev->dev,
 				"%s %s USB device number %d using %s\n",
 				(udev->config) ? "reset" : "new", speed,
 				devnum, driver_name);
