@@ -1200,8 +1200,18 @@ int dev_change_name(struct net_device *dev, const char *newname)
 		return err;
 	}
 
-	if (oldname[0] && !strchr(oldname, '%'))
-		netdev_info(dev, "renamed from %s\n", oldname);
+	if (oldname[0] && !strchr(oldname, '%')) {
+		/*
+		 * Advaly:
+		 * Suppress this message because console output during USB
+		 * re-enumeration has been observed to cause data loss on
+		 * RS-232C (ttymxc2).
+		 *
+		 * netif_info() has no debug-level equivalent.
+		 */
+		if(strcmp(oldname, "eth1"))
+			netdev_info(dev, "renamed from %s\n", oldname);
+	}
 
 	old_assign_type = dev->name_assign_type;
 	dev->name_assign_type = NET_NAME_RENAMED;

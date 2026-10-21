@@ -1608,10 +1608,19 @@ void usbnet_disconnect (struct usb_interface *intf)
 
 	xdev = interface_to_usbdev (intf);
 
-	netif_info(dev, probe, dev->net, "unregister '%s' usb-%s-%s, %s\n",
-		   intf->dev.driver->name,
-		   xdev->bus->bus_name, xdev->devpath,
-		   dev->driver_info->description);
+	/*
+	 * Advaly:
+	 * Suppress this message because console output during USB
+	 * re-enumeration has been observed to cause data loss on
+	 * RS-232C (ttymxc2).
+	 *
+	 * netif_info() has no debug-level equivalent.
+	 */
+	if (strcmp(intf->dev.driver->name, "cdc_ether"))
+		netif_info(dev, probe, dev->net,"unregister '%s' usb-%s-%s, %s\n",
+			   intf->dev.driver->name,
+			   xdev->bus->bus_name, xdev->devpath,
+			   dev->driver_info->description);
 
 	net = dev->net;
 	unregister_netdev (net);
@@ -1813,7 +1822,17 @@ usbnet_probe (struct usb_interface *udev, const struct usb_device_id *prod)
 	status = register_netdev (net);
 	if (status)
 		goto out5;
-	netif_info(dev, probe, dev->net,
+
+	/*
+	 * Advaly:
+	 * Suppress this message because console output during USB
+	 * re-enumeration has been observed to cause data loss on
+	 * RS-232C (ttymxc2).
+	 *
+	 * netif_info() has no debug-level equivalent.
+	 */
+	if (strcmp(udev->dev.driver->name, "cdc_ether"))
+		netif_info(dev, probe, dev->net,
 		   "register '%s' at usb-%s-%s, %s, %pM\n",
 		   udev->dev.driver->name,
 		   xdev->bus->bus_name, xdev->devpath,
