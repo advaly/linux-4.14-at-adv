@@ -15,6 +15,7 @@
 #include <linux/err.h>
 #include <linux/gpio.h>
 #include <linux/module.h>
+#include <linux/mutex.h>
 #include <linux/of_gpio.h>
 #include <linux/platform_device.h>
 #include <linux/reset-controller.h>
@@ -30,6 +31,8 @@ struct sim7080g_reset_data {
 
 	bool active_low_pwrkey;
 
+	struct mutex lock;
+
 	struct device *dev;
 };
 
@@ -43,7 +46,7 @@ struct sim7080g_reset_data {
 static void sim7080g_reset(unsigned int gpio, bool active_low, unsigned long delay_ms)
 {
 	gpio_set_value_cansleep(gpio, !active_low);
-	mdelay(delay_ms);
+	msleep(delay_ms);
 	gpio_set_value_cansleep(gpio, active_low);
 }
 
@@ -66,7 +69,7 @@ static int sim7080g_power_on(struct sim7080g_reset_data *drvdata)
 	int ret;
 
 	sim7080g_power_off(drvdata);
-	mdelay(SIM7080G_POWER_OFF_TO_ON_WAIT_TIME_MS);
+	msleep(SIM7080G_POWER_OFF_TO_ON_WAIT_TIME_MS);
 
 	ret = regulator_enable(drvdata->vbat);
 	if (ret)
@@ -90,10 +93,14 @@ static ssize_t sim7080g_power_ctrl_store(struct device *dev,
 	if (ret)
 		return ret;
 
+	mutex_lock(&drvdata->lock);
+
 	if (val)
 		ret = sim7080g_power_on(drvdata);
 	else
 		ret = sim7080g_power_off(drvdata);
+
+	mutex_unlock(&drvdata->lock);
 
 	return ret ? : count;
 }
@@ -129,6 +136,8 @@ static int sim7080g_reset_probe(struct platform_device *pdev)
 	drvdata = devm_kzalloc(&pdev->dev, sizeof(*drvdata), GFP_KERNEL);
 	if (drvdata == NULL)
 		return -ENOMEM;
+
+	mutex_init(&drvdata->lock);
 
 	drvdata->vbat = devm_regulator_get(&pdev->dev, "vbat");
 	if (IS_ERR(drvdata->vbat)) {
